@@ -171,7 +171,15 @@ namespace Meta.Voice.Logging
             params object[] parameters)
         {
             Correlate(correlationId, CorrelationID);
-            var sequenceId = _logger.Start(correlationId, verbosity, message, parameters);
+            return StartWithoutScopeCorrelation(correlationId, verbosity, message, parameters);
+        }
+
+        private int StartWithoutScopeCorrelation(CorrelationID correlationId, VLoggerVerbosity verbosity, string message,
+            object[] parameters)
+        {
+            var sequenceId = _logger.GetType() == typeof(LogScope)
+                ? ((LogScope)_logger).StartWithoutScopeCorrelation(correlationId, verbosity, message, parameters)
+                : _logger.Start(correlationId, verbosity, message, parameters);
             StartProfiling(sequenceId, message);
             return sequenceId;
         }
